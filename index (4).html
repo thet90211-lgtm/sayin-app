@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="my" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0C1A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="စာရင်းမှတ်">
+<meta name="description" content="ငွေ၊ အကြွေး၊ လုပ်စရာ၊ မှတ်စု စာရင်းများ မှတ်ရန်">
+<title>စာရင်းမှတ်</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="splash" aria-hidden="true">
+  <img src="icon.svg" alt="">
+  <p class="splash-name">စာရင်းမှတ်</p>
+  <p class="splash-sub">ငွေ · အကြွေး · လုပ်စရာ · မှတ်စု</p>
+</div>
+
+<div id="lock" role="dialog" aria-label="PIN lock">
+  <div class="lock-card card">
+    <img src="icon.svg" alt="">
+    <h2>စာရင်းမှတ်</h2>
+    <p class="auth-status">PIN နံပါတ် ထည့်ပါ</p>
+    <input id="lock-pin" class="f" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" style="text-align:center" aria-label="PIN နံပါတ်">
+    <p id="lock-err" class="field-error" role="alert"></p>
+    <button id="lock-btn" class="btn" type="button">ဖွင့်မယ်</button>
+    <button id="lock-bio-btn" class="btn secondary bio-btn hidden" type="button"></button>
+    <p class="auth-status">PIN က ဒီဖုန်း / ဒီ browser အတွက်ပဲ ဖြစ်ပါတယ်။ PIN မေ့သွားရင် ပြန်ဖွင့်မရနိုင်လို့ အရန်သိမ်းဆည်းမှု (backup) ကို အရင် ထုတ်ထားဖို့ လိုပါတယ်။</p>
+  </div>
+</div>
+
+<div class="wrap">
+  <header class="appbar">
+    <div class="appbar-top">
+      <img class="logo-tile" src="icon.svg" alt="စာရင်းမှတ် logo">
+      <div class="icon-btns">
+        <span id="net-status" class="net-pill" role="status" aria-label="Internet အခြေအနေ"><span class="net-dot"></span><span id="net-status-text">Online</span></span>
+        <button id="profile-btn" class="header-avatar" type="button" aria-label="ကိုယ်ရေးအချက်အလက်"><span id="header-avatar-core">စ</span></button>
+        <button id="header-bell" class="icon-btn bell-btn" type="button" aria-label="သတိပေးချက်များ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="bell-dot" aria-hidden="true"></span></button>
+      </div>
+    </div>
+    <div class="brand">
+      <p class="greet">မင်္ဂလာပါ</p>
+      <p class="sub">သင့်ငွေကြေးစီမံခန့်ခွဲမှုအတွက်</p>
+      <h1 class="sr-only">စာရင်းမှတ်</h1>
+    </div>
+  </header>
+
+  <div id="home-view">
+    <div id="local-banner" class="banner hidden">
+      အခုအချိန်မှာ စာရင်းတွေက <b>ဒီဖုန်းထဲမှာပဲ</b> သိမ်းထားပါတယ်။
+      အကောင့်ဝင်ပြီး ဖုန်းတိုင်းမှာ ပြန်ကြည့်ချင်ရင် app ပိုင်ရှင်က Supabase ချိတ်ပေးဖို့ လိုပါတယ်။
+    </div>
+    <div id="offline-banner" class="banner hidden" role="status"></div>
+    <div id="update-banner" class="banner hidden" role="status">App version အသစ် ရပြီ — စာရင်းတွေ မပျောက်ပါ။<button id="update-reload-btn" class="btn secondary" type="button">အသစ်ကို ဖွင့်မယ် (Reload)</button></div>
+    <div id="backup-banner" class="banner hidden">
+      အရန်သိမ်းဆည်းမှု မထုတ်ရသေးပါ / ကြာနေပြီ — စာရင်းမပျောက်အောင် ထုတ်ထားပါ။
+      <button id="backup-banner-btn" class="btn secondary" type="button">အခု အရန်သိမ်းဆည်းမှု ထုတ်မယ်</button>
+    </div>
+
+    <div id="announce-banner" class="banner hidden" role="status"></div>
+    <div id="reminder-banner" class="banner hidden" role="status"></div>
+    <section id="dashboard" class="card" aria-label="ဒီနေ့ စာရင်းအခြေအနေ"><div class="skeleton">ဖွင့်နေပါတယ်…</div></section>
+
+    <input id="search" class="search" type="search" placeholder="ရှာရန်… (နာမည်၊ ဖုန်း၊ မှတ်ချက်၊ အမျိုးအစား၊ မှတ်စု)" aria-label="ရှာရန်">
+    <div id="filters"></div>
+    <main id="list"><div class="skeleton">စာရင်းများ ဖွင့်နေပါတယ်…</div></main>
+    <section id="chart-card" class="card" aria-label="ဒီလ စာရင်းဇယား"></section>
+  </div>
+
+  <div id="setting-panel" class="hidden">
+    <button id="setting-back" class="btn secondary" type="button" style="margin-bottom:14px">← ပြန်သွားမယ်</button>
+    <h2 class="section" style="margin-top:0">ဆက်တင်</h2>
+    <details class="card settings accordion" open>
+      <summary><span class="acc-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg></span>အကောင့်<span class="chev"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+      <div class="acc-body">
+        <div id="auth-area"></div>
+      </div>
+    </details>
+    <details class="card settings accordion">
+      <summary><span class="acc-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>အရန်သိမ်းဆည်းမှု<span class="chev"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+      <div class="acc-body">
+        <button id="install-btn" class="btn" type="button">ဖုန်းမှာ App သွင်းမယ် (Install)</button>
+        <p id="install-help" class="auth-status"></p>
+        <div class="btn-row">
+          <button id="export-btn" class="btn secondary" type="button">JSON အရန်သိမ်းဆည်းမှု ထုတ်မယ်</button>
+          <button id="export-csv-btn" class="btn secondary" type="button">CSV ထုတ်မယ်</button>
+        </div>
+        <button id="import-btn" class="btn secondary" type="button">အရန်သိမ်းဆည်းမှု ပြန်ထည့်မယ်</button>
+        <input id="import-file" type="file" accept="application/json,.json,.sayin" aria-label="အရန်သိမ်းဆည်းမှု file ရွေးရန်" class="hidden">
+        <button id="share-btn" class="btn secondary" type="button">စာရင်းအကျဉ်း ပို့မယ် / ကူးမယ်</button>
+        <button id="export-enc-btn" class="btn secondary" type="button">Password နဲ့ လုံခြုံသော အရန်သိမ်းဆည်းမှု ထုတ်မယ်</button>
+        <p id="last-backup" class="auth-status"></p>
+      </div>
+    </details>
+    <details class="card settings accordion">
+      <summary><span class="acc-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/></svg></span>အမျိုးအစားများ<span class="chev"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+      <div class="acc-body">
+        <p class="auth-status">မူလအမျိုးအစားများကို ဖျက်/ပြင်လို့ မရပါ။ ကိုယ်ပိုင်အမျိုးအစား ထပ်/ပြင်/ဖျက် လုပ်နိုင်ပါတယ်။</p>
+        <div id="category-area"></div>
+      </div>
+    </details>
+    <details class="card settings accordion">
+      <summary><span class="acc-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16.5 15h.01"/></svg></span>ငွေထားရာနေရာများ<span class="chev"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+      <div class="acc-body">
+        <p class="auth-status">လက်ငင်းငွေ၊ ဘဏ်၊ KBZ Pay၊ Wave Pay စသဖြင့် ခွဲမှတ်နိုင်ပါတယ်။ ဖျက်လိုက်လည်း စာရင်းဟောင်းတွေ မပျောက်ပါ။</p>
+        <div id="wallet-area"></div>
+      </div>
+    </details>
+    <details class="card settings accordion">
+      <summary><span class="acc-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4"/><path d="M2 20h20"/></svg></span>လစဉ် သုံးငွေအကန့်အသတ်<span class="chev"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+      <div class="acc-body">
+        <div id="budget-area"></div>
+      </div>
+    </details>
+    <details class="card settings accordion">
+      <summary><span class="acc-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span>ပုံမှန်ဝင်ငွေ / သုံးငွေ<span class="chev"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+      <div class="acc-body">
+        <p class="auth-status">လစာ၊ အိမ်လခ စသဖြင့် ပုံမှန်စာရင်းများကို အလိုအလျောက် ထည့်ပေးနိုင်ပါတယ်။</p>
+        <div id="recurring-area"></div>
+      </div>
+    </details>
+    <details class="card settings accordion">
+      <summary><span class="acc-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span>သတိပေးချက်များ<span class="chev"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+      <div class="acc-body">
+        <p class="auth-status">အကြွေးပေးရက်၊ လုပ်စရာရက်၊ ပုံမှန်ပေးချေမှုများကို သတိပေးပါမယ်။ Browser ခွင့်ပြုချက် မပေးလည်း app ဆက်သုံးနိုင်ပါတယ်။</p>
+        <button id="notify-btn" class="btn secondary" type="button">သတိပေးချက် ဖွင့် / ပိတ်မယ်</button>
+        <p id="notify-status" class="auth-status"></p>
+      </div>
+    </details>
+    <details class="card settings accordion">
+      <summary><span class="acc-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></span>အမှောင်ပုံစံ နှင့် စာလုံးအရွယ်<span class="chev"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+      <div class="acc-body">
+        <button id="setting-dark-btn" class="btn secondary" type="button">အလင်းပုံစံ (Light) ပြောင်းမယ်</button>
+        <button id="setting-font-btn" class="btn secondary" type="button">စာလုံးအရွယ် ပြောင်းမယ်</button>
+      </div>
+    </details>
+    <details class="card settings accordion">
+      <summary><span class="acc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 11a3 3 0 0 1 3 3c0 2-.5 3.5-1 5M9 14c0 2.5-.5 4.5-1.5 6M5.5 10.5A8 8 0 0 1 12 4a8 8 0 0 1 7.5 6M4.6 13.5c.2 3-.3 5.5-1.1 7.5M18.6 13c.1 2.5-.2 4.5-.8 6.5"/></svg></span>လက်ဗွေ / မျက်နှာဖြင့် ဝင်ရန်<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+      <div class="acc-body">
+        <p class="auth-status">ဖုန်း၏ လက်ဗွေ / မျက်နှာ စစ်ဆေးမှုကို သုံးပါတယ်။ App က လက်ဗွေ / မျက်နှာ data ကို လုံးဝ မသိမ်းပါ — စစ်ဆေးမှု အောင်မြင်မအောင်မြင် ရလဒ်ကိုသာ သုံးပါတယ်။ Password / PIN ဖြင့်လည်း အမြဲ ဝင်နိုင်ပါတယ်။</p>
+        <p id="bio-status" class="auth-status" role="status"></p>
+        <button id="bio-enroll-btn" class="btn secondary" type="button">လက်ဗွေ / မျက်နှာ ထည့်သွင်းမယ်</button>
+        <button id="bio-toggle-btn" class="btn secondary hidden" type="button"></button>
+        <button id="bio-remove-btn" class="btn secondary hidden" type="button">Biometric ဖယ်ရှားမယ်</button>
+      </div>
+    </details>
+    <details class="card settings accordion">
+      <summary><span class="acc-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>PIN သော့<span class="chev"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+      <div class="acc-body">
+        <p class="auth-status">PIN က ဒီဖုန်း / ဒီ browser အတွက်ပဲ ဖြစ်ပါတယ်။ PIN မေ့သွားရင် ပြန်ဖွင့်ရန် backup လိုနိုင်ပါတယ် — backup အရင် ထုတ်ထားပါ။</p>
+        <button id="pin-set-btn" class="btn secondary" type="button">PIN အသစ် ထားမယ် / ပြောင်းမယ်</button>
+        <button id="pin-remove-btn" class="btn secondary" type="button">PIN ဖြုတ်မယ်</button>
+      </div>
+    </details>
+    <details class="card settings accordion">
+      <summary><span class="acc-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>ကိုယ်ရေးအချက်အလက် မူဝါဒ<span class="chev"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+      <div class="acc-body">
+        <button class="btn secondary info-btn" type="button" data-info="privacy">ကိုယ်ရေးအချက်အလက် မူဝါဒ ဖတ်မယ်</button>
+      </div>
+    </details>
+    <details class="card settings accordion">
+      <summary><span class="acc-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span>အသုံးပြုမှု စည်းမျဉ်းများ<span class="chev"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+      <div class="acc-body">
+        <button class="btn secondary info-btn" type="button" data-info="terms">အသုံးပြုမှု စည်းမျဉ်းများ ဖတ်မယ်</button>
+      </div>
+    </details>
+    <details class="card settings accordion">
+      <summary><span class="acc-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5A2.5 2.5 0 1 1 12 12v1.5M12 17.5h.01"/></svg></span>အကူအညီ<span class="chev"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+      <div class="acc-body">
+        <button class="btn secondary info-btn" type="button" data-info="support">အကူအညီ ဆက်သွယ်ရန်</button>
+        <button class="btn secondary info-btn" type="button" data-info="deletion">Data ဖျက်ခြင်း</button>
+      </div>
+    </details>
+    <details class="card settings accordion">
+      <summary><span class="acc-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg></span>App ဗားရှင်း<span class="chev"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+      <div class="acc-body">
+        <button class="btn secondary info-btn" type="button" data-info="version">App ဗားရှင်း ကြည့်မယ်</button>
+        <p class="auth-status">ဤ app သည် စာရင်းမှတ်ရန် ကိရိယာသာဖြစ်ပြီး ငွေကြေးအကြံဉာဏ် (financial advice) မဟုတ်ပါ။</p>
+      </div>
+    </details>
+    <details class="card settings accordion">
+      <summary><span class="acc-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"/></svg></span>စီမံခန့်ခွဲသူ<span class="chev"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+      <div class="acc-body">
+        <div id="admin-area"><p class="auth-status">မချိတ်ထားသေးပါ။</p></div>
+      </div>
+    </details>
+  </div>
+
+  <div id="info-panel" class="hidden">
+    <button id="info-back" class="btn secondary" type="button" style="margin-bottom:12px">← ပြန်သွားမယ်</button>
+    <section class="card"><div id="info-body"></div></section>
+  </div>
+</div>
+
+
+<div id="entrance" class="hidden" role="dialog" aria-modal="true" aria-label="စာရင်းမှတ် အကောင့် ဝင်ရန်">
+  <div class="entrance-inner">
+    <button id="entrance-close" class="icon-btn entrance-close" type="button" aria-label="ပိတ်ရန်">✕</button>
+    <p class="entrance-appname">စာရင်းမှတ်</p>
+    <img class="entrance-logo" src="icon.svg" alt="စာရင်းမှတ် logo">
+    <h2 id="entrance-title">စာရင်းမှတ် အကောင့်</h2>
+    <p class="auth-status entrance-sub">ဝင်ရောက်ရန် အချက်အလက်ဖြည့်ပါ</p>
+    <div class="input-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>
+      <input id="entrance-email" type="email" autocomplete="email" placeholder="အီးမေးလ်" aria-label="အီးမေးလ်">
+    </div>
+    <p id="err-entrance-email" class="field-error" role="alert"></p>
+    <div class="input-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      <input id="entrance-pass" type="password" autocomplete="current-password" placeholder="စကားဝှက်" aria-label="စကားဝှက်">
+      <button id="entrance-eye" class="eye-btn" type="button" aria-label="စကားဝှက် ပြရန် / ဖျောက်ရန်" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
+    </div>
+    <p id="err-entrance-pass" class="field-error" role="alert"></p>
+    <button id="entrance-forgot" class="link-btn forgot" type="button">စကားဝှက် မေ့နေပါသလား?</button>
+    <button id="entrance-login" class="btn pill-btn" type="button">ဝင်ရောက်ရန်</button>
+    <button id="entrance-bio" class="btn secondary pill-btn bio-btn hidden" type="button"></button>
+    <p id="entrance-bio-note" class="auth-status hidden" role="status"></p>
+    <p id="entrance-note" class="auth-status" role="status"></p>
+    <div class="divider" aria-hidden="true"><span>သို့မဟုတ်</span></div>
+    <button id="entrance-signup" class="btn secondary pill-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="3.6"/><path d="M4 20c.8-3.2 3.1-4.8 6-4.8 1.5 0 2.9.5 3.9 1.4"/><path d="M18.5 14.5v6M15.5 17.5h6"/></svg><span id="entrance-signup-label">အကောင့်အသစ် ဖန်တီးရန်</span></button>
+    <button id="entrance-guest" class="link-btn guest-link" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M5 20c1-3.6 3.7-5.4 7-5.4s6 1.8 7 5.4"/></svg><span>ဧည့်သည်အဖြစ် အသုံးပြုရန်</span></button>
+    <p class="auth-status entrance-warn">Gmail password အစစ်ကို မထည့်ပါနှင့် — app အတွက် password အသစ် သီးခြား သုံးပါ။</p>
+    <p class="entrance-legal">
+      <button class="link-btn info-btn" type="button" data-info="privacy">ကိုယ်ရေးအချက်အလက် မူဝါဒ</button>
+      <span aria-hidden="true">•</span>
+      <button class="link-btn info-btn" type="button" data-info="terms">အသုံးပြုမှု စည်းမျဉ်းများ</button>
+    </p>
+  </div>
+</div>
+
+<div id="profile-view" class="hidden" role="dialog" aria-modal="true" aria-label="ပရိုဖိုင်">
+  <div class="profile-inner">
+    <div class="profile-topbar">
+      <button id="profile-back" class="profile-top-btn" type="button" aria-label="ပြန်သွားရန်"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg></button>
+      <p class="profile-appname">ပရိုဖိုင်</p>
+      <button id="profile-gear" class="profile-top-btn" type="button" aria-label="ဆက်တင် ဖွင့်ရန်"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></button>
+    </div>
+    <div id="profile-body"></div>
+  </div>
+</div>
+
+<div id="onboard" class="hidden" role="dialog" aria-modal="true" aria-label="ကြိုဆိုပါတယ်">
+  <div class="lock-card card">
+    <img src="icon.svg" alt="">
+    <h2>စာရင်းမှတ်မှ ကြိုဆိုပါတယ်</h2>
+    <p class="auth-status">ငွေ၊ အကြွေး၊ လုပ်စရာ၊ မှတ်စုများကို မြန်မာလို လွယ်လွယ်ကူကူ မှတ်နိုင်ပါတယ်။ အကောင့်မဖွင့်ဘဲ ဒီဖုန်းထဲမှာပဲ စသုံးနိုင်ပါတယ်။</p>
+    <label class="check-line"><input id="onboard-accept" type="checkbox" class="check"> ကိုယ်ရေးအချက်အလက် မူဝါဒနှင့် အသုံးပြုမှု စည်းမျဉ်းများကို လက်ခံပါတယ်</label>
+    <div class="btn-row">
+      <button class="btn secondary info-btn" type="button" data-info="privacy">မူဝါဒ ဖတ်မယ်</button>
+      <button class="btn secondary info-btn" type="button" data-info="terms">စည်းမျဉ်း ဖတ်မယ်</button>
+    </div>
+    <button id="onboard-guest" class="btn" type="button" style="margin-top:10px">အကောင့်မဖွင့်ဘဲ စသုံးမယ်</button>
+    <button id="onboard-login" class="btn secondary" type="button" style="margin-top:10px">အကောင့်ဖွင့် / ဝင်မယ်</button>
+    <p id="onboard-err" class="field-error" role="alert"></p>
+  </div>
+</div>
+
+<button id="fab" type="button" aria-label="အသစ်ထည့်ရန်">+</button>
+
+<nav class="tabs" aria-label="အဓိက">
+  <button type="button" data-tab="home" class="active" aria-label="ပင်မ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5M9.5 21v-6h5v6"/></svg><span>ပင်မ</span></button>
+  <button type="button" data-tab="money" class="" aria-label="ငွေစာရင်း"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2M3 7v10a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2zm13.5 8h.01"/></svg><span>ငွေစာရင်း</span></button>
+  <button type="button" data-tab="debt" class="" aria-label="အကြွေး"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm-6.5 9c.6-3.4 3.2-5 6.5-5s5.9 1.6 6.5 5M16 4.6a3.5 3.5 0 0 1 0 6.2M18.5 15.4c1.7.7 2.7 2.2 3 4.6"/></svg><span>အကြွေး</span></button>
+  <button type="button" data-tab="todo" class="" aria-label="လုပ်စရာ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>လုပ်စရာ</span></button>
+  <button type="button" data-tab="setting" class="" aria-label="ဆက်တင်"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm7.4 3a2 2 0 0 1-3.4 1.4l-.7-.7a8 8 0 0 1-1.7 1l-.2 1a2 2 0 0 1-3.8 0l-.2-1a8 8 0 0 1-1.7-1l-.7.7A2 2 0 0 1 4.6 18l.7-.7a8 8 0 0 1-1-1.7l-1-.2a2 2 0 0 1 0-3.8l1-.2a8 8 0 0 1 1-1.7L4.6 9A2 2 0 0 1 8 7.6l.7.7a8 8 0 0 1 1.7-1l.2-1a2 2 0 0 1 3.8 0l.2 1a8 8 0 0 1 1.7 1l.7-.7A2 2 0 0 1 19.4 9l-.7.7a8 8 0 0 1 1 1.7l1 .2a2 2 0 0 1 0 3.8l-1 .2a8 8 0 0 1-1 1.7l.7.7a2 2 0 0 1-1.7 3z"/></svg><span>ဆက်တင်</span></button>
+</nav>
+
+<div id="modal-bg" class="modal-bg">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="grab" aria-hidden="true"></div>
+    <h3 id="modal-title">အသစ်ထည့်ရန်</h3>
+    <div id="modal-body"></div>
+    <p id="modal-error" class="field-error" role="alert"></p>
+    <button id="modal-save" class="btn" type="button" style="margin-top:12px">သိမ်းမယ်</button>
+    <button id="modal-cancel" class="btn secondary" type="button" style="margin-top:10px">မလုပ်တော့ဘူး</button>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js" defer></script>
+</body>
+</html>
