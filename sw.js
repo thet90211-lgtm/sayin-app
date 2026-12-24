@@ -1,6 +1,6 @@
 /* စာရင်းမှတ် service worker — caches the app shell only.
    User data and Supabase / CDN requests are never cached here. */
-const CACHE_NAME = 'sayin-shell-v34';
+const CACHE_NAME = 'sayin-shell-v35';
 const APP_SHELL = [
   './',
   './index.html',

@@ -312,7 +312,8 @@ details.accordion>summary::-webkit-details-marker{display:none}
 details.accordion>summary .acc-ic{width:40px;height:40px;border-radius:13px;flex:none;
   display:flex;align-items:center;justify-content:center;background:rgba(168,85,247,.16);color:var(--purple)}
 details.accordion>summary .acc-ic svg{width:21px;height:21px}
-details.accordion>summary .chev{margin-left:auto;color:var(--muted);transition:transform .2s ease;flex:none}
+details.accordion>summary .chev{margin-left:auto;color:var(--muted);transition:transform .2s ease;flex:none;width:20px;height:20px}
+details.accordion>summary .chev svg{width:20px;height:20px;display:block}
 details.accordion[open]>summary .chev{transform:rotate(180deg)}
 details.accordion .acc-body{padding:2px 18px 18px;border-top:1px solid var(--border)}
 .cat-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
@@ -870,6 +871,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 html,body{width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none}
 body{position:relative;touch-action:pan-y}
 img,svg,canvas,video{max-width:100%}
+svg{width:22px;height:22px;flex:none}
 .wrap,.card,.hero,.item,.tx-card,.menu-card,.modal{max-width:100%;min-width:0}
 .dash-grid,.flow-grid,.quick-actions,.btn-row,.seg,.add-menu,.account-minis{grid-template-columns:repeat(2,minmax(0,1fr))}
 .quick-actions{grid-template-columns:repeat(4,minmax(0,1fr))}
