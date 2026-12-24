@@ -662,7 +662,7 @@ function renderDashboard(){
     .concat(state.money.map(x => ({ tab:'money', when:x.updated_at || x.date, label:(x.note || x.category || 'ငွေ'), amt:(x.type === 'in' ? '+' : '-') + fmt(x.amount) })))
     .concat(state.debts.map(x => ({ tab:'debt', when:x.updated_at || x.due, label:x.person || 'အကြွေး', amt:fmt(debtRemaining(x)) })))
     .concat(state.todos.map(x => ({ tab:'todo', when:x.updated_at || x.date, label:x.text || 'လုပ်စရာ', amt:x.done ? 'ပြီးပြီ' : 'ကျန်' })))
-    .concat(state.notes.map(x => ({ tab:'note', when:x.updated_at || x.date, label:x.title || 'မှတ်စု', amt:x.date || '' })))
+    .concat(state.notes.map(x => ({ tab:'todo', when:x.updated_at || x.date, label:x.title || 'မှတ်စု', amt:x.date || '' })))
     .sort((a,b) => String(b.when || '').localeCompare(String(a.when || '')))
     .slice(0,5);
 
@@ -707,10 +707,13 @@ function renderBudgetSummary(card){
   for(const b of state.budgets){
     const spent = monthSpent(b.category);
     const st = budgetStatus(spent, b.amount);
-    card.appendChild(el('div', null,
+    card.appendChild(el('div', 'budget-label',
       (b.category || 'စုစုပေါင်း') + ' — ' + fmt(spent) + ' / ' + fmt(b.amount) + ' Ks (' + st.pct + '%)' +
-      (st.level === 'over' ? ' — ကျော်သွားပြီ' : st.level === 'warn' ? ' — သတိထားပါ' : '')));
-    const bar = el('div','progress' + (st.level === 'over' ? ' over' : st.level === 'warn' ? ' warn' : ''));
+      (st.level === 'over' ? ' — ကျော်သွားပြီ' : st.level === 'warn' ? ' — သတိထားပါ' : ' — အဆင်ပြေပါတယ်')));
+    const bar = el('div','progress ' + (st.level === 'over' ? 'over' : st.level === 'warn' ? 'warn' : 'ok'));
+    bar.setAttribute('role','progressbar'); bar.setAttribute('aria-label',(b.category || 'စုစုပေါင်း') + ' သုံးငွေအကန့်အသတ်');
+    bar.setAttribute('aria-valuemin','0'); bar.setAttribute('aria-valuemax','100');
+    bar.setAttribute('aria-valuenow', String(Math.min(st.pct,100)));
     const fill = document.createElement('div');
     fill.style.width = Math.min(st.pct, 100) + '%';
     bar.appendChild(fill); card.appendChild(bar);
@@ -944,6 +947,47 @@ function emptyStateBox(){
   box.appendChild(b);
   return box;
 }
+/* Notes live on the လုပ်စရာ page (no separate bottom tab). */
+function renderNotesSection(list){
+  const head = el('div','section-row');
+  head.appendChild(el('h2','section','မှတ်စုများ'));
+  const add = el('button','view-all','+ မှတ်စု ထည့်မယ်'); add.type = 'button';
+  add.addEventListener('click', () => openForm('note', null));
+  head.appendChild(add);
+  list.appendChild(head);
+  const q = document.getElementById('search').value.trim();
+  const notes = state.notes.filter(x => matches(x, q))
+    .sort((a,b) => (b.pinned - a.pinned) || String(b.updated_at || b.date).localeCompare(String(a.updated_at || a.date)));
+  if(!notes.length){
+    const empty = el('div','empty card');
+    empty.appendChild(el('div','empty-title','မှတ်စု မရှိသေးပါ'));
+    empty.appendChild(el('p','auth-status','+ မှတ်စု ထည့်မယ် ခလုတ်ကို နှိပ်ပြီး စရေးပါ'));
+    list.appendChild(empty);
+    return;
+  }
+  for(const item of notes){
+    const box = el('div','item');
+    const main = el('div','main');
+    box.appendChild(iconBubble(item.pinned ? 'pin' : 'note', item.pinned ? 'ic-pink' : 'ic-purple'));
+    const title = el('div','title');
+    if(item.pinned) title.appendChild(el('span','pill pink','အရေးကြီးမှတ်စု'));
+    title.appendChild(document.createTextNode(' ' + (item.title || 'မှတ်စု')));
+    main.appendChild(title);
+    if(item.body) main.appendChild(el('div','sub clamp', item.body));
+    const nmeta = el('div','meta-row');
+    nmeta.appendChild(el('span','pill gray', item.category || 'အထွေထွေ'));
+    nmeta.appendChild(el('span', null, fmtDate(item.date) + (item.pinned ? ' • အပေါ်မှာ ပြထားသည်' : '')));
+    main.appendChild(nmeta);
+    const pin = el('button','small-btn', item.pinned ? 'အရေးကြီး ဖြုတ်မယ်' : 'အရေးကြီး ထားမယ်');
+    pin.type = 'button';
+    pin.addEventListener('click', () => {
+      item.pinned = !item.pinned; touch(item); persist(); render();
+    });
+    main.appendChild(actionButtons(item, 'note', [pin]));
+    box.appendChild(main);
+    list.appendChild(box);
+  }
+}
 function renderList(){
   if(currentTab === 'home') return;
   const list = document.getElementById('list');
@@ -963,7 +1007,11 @@ function renderList(){
     list.appendChild(errBox);
     return;
   }
-  if(!items.length){ list.appendChild(emptyStateBox()); return; }
+  if(!items.length){
+    list.appendChild(emptyStateBox());
+    if(currentTab === 'todo') renderNotesSection(list);
+    return;
+  }
   for(const item of items){
     const box = el('div','item');
     const main = el('div','main');
@@ -1098,6 +1146,7 @@ function renderList(){
     }
     list.appendChild(box);
   }
+  if(currentTab === 'todo') renderNotesSection(list);
 }
 function debtSummaryText(d){
   return [
@@ -1116,10 +1165,18 @@ function render(){
     b.classList.toggle('active', b.dataset.tab === currentTab);
   });
   const isHome = currentTab === 'home';
-  for(const id of ['search','filters','list','chart-card']){
+  /* Each bottom tab shows only its own page: dashboard is home-only,
+     chart belongs to the money page, list/search/filters to list pages. */
+  const dash = document.getElementById('dashboard');
+  if(dash) dash.classList.toggle('hidden', !isHome);
+  const brand = document.querySelector('.brand');
+  if(brand) brand.classList.toggle('hidden', !isHome);
+  for(const id of ['search','filters','list']){
     const n = document.getElementById(id);
     if(n) n.classList.toggle('hidden', isHome);
   }
+  const chart = document.getElementById('chart-card');
+  if(chart) chart.classList.toggle('hidden', currentTab !== 'money');
   updateHeaderAvatar();
   renderDashboard();
   renderFilters();
@@ -1141,6 +1198,7 @@ function field(labelText, input, errorId){
   wrap.appendChild(lab);
   wrap.appendChild(input);
   const err = el('div','field-error');
+  err.setAttribute('role','alert');
   err.id = errorId || ('err-' + (input.id || 'x'));
   wrap.appendChild(err);
   return wrap;
@@ -1872,11 +1930,12 @@ function updateBanners(){
   if(local) local.classList.toggle('hidden', isConfigured());
   const off = document.getElementById('offline-banner');
   if(off){
-    let msg = '';
-    if(!navigator.onLine) msg = 'Internet မရှိသေးပါ — စာရင်းတွေကို ဖုန်းထဲမှာ သိမ်းထားပြီး လိုင်းရတာနဲ့ အလိုအလျောက် ပို့ပေးပါမယ်။';
-    else if(syncing) msg = 'Cloud နဲ့ sync လုပ်နေပါတယ်…';
-    else if(pendingCloudSave && currentUser) msg = 'Cloud sync ကျန်နေပါတယ် — အလိုအလျောက် ထပ်စမ်းပေးပါမယ်။';
+    let msg = '', kind = '';
+    if(!navigator.onLine){ msg = 'Internet မရှိသေးပါ — စာရင်းတွေကို ဖုန်းထဲမှာ သိမ်းထားပြီး လိုင်းရတာနဲ့ အလိုအလျောက် ပို့ပေးပါမယ်။'; kind = 'banner-error'; }
+    else if(syncing){ msg = 'Cloud နဲ့ sync လုပ်နေပါတယ်…'; kind = 'banner-info'; }
+    else if(pendingCloudSave && currentUser){ msg = 'Cloud sync ကျန်နေပါတယ် — အလိုအလျောက် ထပ်စမ်းပေးပါမယ်။'; kind = 'banner-amber'; }
     off.textContent = msg;
+    off.className = 'banner' + (kind ? ' ' + kind : '');
     off.classList.toggle('hidden', !msg);
   }
   const bb = document.getElementById('backup-banner');
@@ -2168,7 +2227,10 @@ function renderBudgets(){
       persist(); render(); toast('ဖျက်လိုက်ပြီ');
     });
     row.appendChild(e); row.appendChild(d); area.appendChild(row);
-    const bar=el('div','progress'+(st.level==='over'?' over':st.level==='warn'?' warn':''));
+    const bar=el('div','progress '+(st.level==='over'?'over':st.level==='warn'?'warn':'ok'));
+    bar.setAttribute('role','progressbar'); bar.setAttribute('aria-label',(b.category||'စုစုပေါင်း')+' သုံးငွေအကန့်အသတ်');
+    bar.setAttribute('aria-valuemin','0'); bar.setAttribute('aria-valuemax','100');
+    bar.setAttribute('aria-valuenow',String(Math.min(st.pct,100)));
     const fill=document.createElement('div'); fill.style.width=Math.min(st.pct,100)+'%';
     bar.appendChild(fill); area.appendChild(bar);
   }
@@ -2391,29 +2453,34 @@ async function exportEncryptedBackup(){
 }
 
 /* ---------- info pages / onboarding / profile / support / admin ---------- */
+const SUPPORT_EMAIL = 'thet90211@gmail.com';
 const INFO_PAGES = {
   privacy:{ title:'ကိုယ်ရေးအချက်အလက် မူဝါဒ', body:[
     'သိမ်းဆည်းသော data: ငွေစာရင်း၊ အကြွေး၊ လုပ်စရာ၊ မှတ်စု၊ အမျိုးအစား၊ ငွေထားရာနေရာ၊ သုံးငွေအကန့်အသတ်၊ ပုံမှန်စာရင်းနှင့် ဆက်တင်များ။',
     'အကောင့်မဖွင့်ဘဲ သုံးလျှင် data သည် သင့်ဖုန်း / browser ထဲတွင်သာ ရှိသည်။ အကောင့်ဖွင့်ပြီး cloud ချိတ်ထားလျှင် သင့်အကောင့်နှင့်သာ ဆက်စပ်ပြီး သိမ်းဆည်းသည်။',
     'User data ကို မည်သူနှင့်မျှ မမျှဝေပါ၊ မရောင်းပါ။ စီမံခန့်ခွဲသူသည်လည်း သင့်ငွေစာရင်းအသေးစိတ်ကို မမြင်ရပါ။',
     'Data ဖျက်ရန်: ဆက်တင် → အကောင့် → “အကောင့်နှင့် data ဖျက်မယ်” ကို သုံးပါ။ အရန်သိမ်းဆည်းမှု file သည် သင့်တာဝန်ဖြစ်ပြီး လုံခြုံစွာ သိမ်းထားပါ။',
-    'ဤ app သည် စာရင်းမှတ်ရန် ကိရိယာသာဖြစ်ပြီး ငွေကြေးအကြံဉာဏ် (financial advice) မဟုတ်ပါ။'
+    'ဤ app သည် စာရင်းမှတ်ရန် ကိရိယာသာဖြစ်ပြီး ငွေကြေးအကြံဉာဏ် (financial advice) မဟုတ်ပါ။',
+    'ကိုယ်ရေးအချက်အလက်ဆိုင်ရာ မေးခွန်းများအတွက် ဆက်သွယ်ရန်: ' + SUPPORT_EMAIL
   ]},
   terms:{ title:'အသုံးပြုမှု စည်းမျဉ်းများ', body:[
     'ဤ app ကို ကိုယ်ပိုင်စာရင်း မှတ်ရန်အတွက်သာ သုံးပါ။',
     'သင့်အကောင့် password နှင့် PIN ကို လုံခြုံစွာ ထိန်းသိမ်းရန် သင့်တာဝန်ဖြစ်သည်။',
     'အရန်သိမ်းဆည်းမှု file ပျောက်ဆုံးခြင်း၊ password မေ့ခြင်းအတွက် app ပိုင်ရှင်က ပြန်လည်ရယူပေးနိုင်မည် မဟုတ်ပါ။',
     'ဤ app သည် ဘဏ်၊ ငွေလွှဲဝန်ဆောင်မှု သို့မဟုတ် ငွေကြေးအကြံဉာဏ် (financial advice) မဟုတ်ပါ။',
-    'စနစ်ကို အလွဲသုံးခြင်း၊ သူတစ်ပါး data ကို ဝင်ရောက်ရန် ကြိုးစားခြင်းကို တားမြစ်သည်။'
+    'စနစ်ကို အလွဲသုံးခြင်း၊ သူတစ်ပါး data ကို ဝင်ရောက်ရန် ကြိုးစားခြင်းကို တားမြစ်သည်။',
+    'စည်းမျဉ်းဆိုင်ရာ မေးခွန်းများအတွက် ဆက်သွယ်ရန်: ' + SUPPORT_EMAIL
   ]},
   support:{ title:'အကူအညီ ဆက်သွယ်ရန်', body:[
-    'အကူအညီ လိုအပ်လျှင် အောက်က ခလုတ်ဖြင့် အကူအညီတောင်းစာ ပို့နိုင်ပါတယ်။ Cloud မချိတ်ထားသေးလျှင် ပို့၍ မရသေးကြောင်း ပြပါမယ် — အလုပ်လုပ်သလို မပြပါ။',
+    'အကူအညီ လိုအပ်လျှင် email ဖြင့် ဆက်သွယ်နိုင်ပါတယ်: ' + SUPPORT_EMAIL,
+    'App ထဲက ခလုတ်ဖြင့်လည်း အကူအညီတောင်းစာ ပို့နိုင်ပါတယ်။ Cloud မချိတ်ထားသေးလျှင် ပို့၍ မရသေးကြောင်း ပြပါမယ် — အလုပ်လုပ်သလို မပြပါ။',
     'Password၊ PIN၊ လျှို့ဝှက် key များကို အကူအညီတောင်းစာထဲတွင် လုံးဝ မထည့်ပါနှင့်။'
   ]},
   deletion:{ title:'Data ဖျက်ခြင်း', body:[
     'အကောင့်နှင့် data ဖျက်ရန် ဆက်တင် → အကောင့် → “အကောင့်နှင့် data ဖျက်မယ်” ကို နှိပ်ပါ။ နှစ်ဆင့် အတည်ပြုရပါမယ်။',
     'Cloud data နှင့် ဒီဖုန်းထဲက data ရှင်းလင်းသွားပါမယ်။ မဖျက်ခင် အရန်သိမ်းဆည်းမှု ထုတ်ထားပါ။',
-    'အကောင့်ကိုယ်တိုင် (login) အပြီးဖျက်ရန် server ဘက် လုပ်ဆောင်ချက် လိုအပ်နိုင်ပြီး၊ မချိတ်ထားသေးလျှင် app က ရှင်းရှင်းလင်းလင်း ပြောပြပါမယ်။'
+    'အကောင့်ကိုယ်တိုင် (login) အပြီးဖျက်ရန် server ဘက် လုပ်ဆောင်ချက် လိုအပ်နိုင်ပြီး၊ မချိတ်ထားသေးလျှင် app က ရှင်းရှင်းလင်းလင်း ပြောပြပါမယ်။',
+    'Data ဖျက်ရန် အကူအညီ လိုအပ်လျှင် ဆက်သွယ်ရန်: ' + SUPPORT_EMAIL
   ]},
   version:{ title:'App ဗားရှင်း', body:[
     'စာရင်းမှတ် ဗားရှင်း ' + APP_VERSION,
@@ -2433,6 +2500,12 @@ function showInfoPage(key){
     const b = el('button','btn','အကူအညီတောင်းစာ ရေးမယ်'); b.type='button';
     b.addEventListener('click', openSupportForm);
     body.appendChild(b);
+  }
+  if(['privacy','terms','support','deletion'].includes(key)){
+    const a = el('a','btn secondary','Email ပို့ရန် — ' + SUPPORT_EMAIL);
+    a.href = 'mailto:' + SUPPORT_EMAIL + '?subject=' + encodeURIComponent('စာရင်းမှတ် အကူအညီ');
+    a.style.display = 'block'; a.style.textAlign = 'center'; a.style.marginTop = '10px';
+    body.appendChild(a);
   }
   document.getElementById('home-view').classList.add('hidden');
   document.getElementById('setting-panel').classList.add('hidden');
@@ -3301,7 +3374,20 @@ function init(){
   const sDark = document.getElementById('setting-dark-btn');
   if(sDark) sDark.addEventListener('click', toggleTheme);
   document.addEventListener('keydown', (e) => {
-    if(e.key === 'Escape' && document.getElementById('modal-bg').classList.contains('open')) closeModal();
+    const modalBg = document.getElementById('modal-bg');
+    if(e.key === 'Escape' && modalBg.classList.contains('open')) closeModal();
+    if(e.key !== 'Enter' || e.isComposing || !modalBg.classList.contains('open')) return;
+    const t = e.target;
+    if(!t || !modalBg.contains(t)) return;
+    const tag = (t.tagName || '').toLowerCase();
+    const type = (t.type || '').toLowerCase();
+    /* Enter in date/time inputs, textarea, select or on a button must not submit */
+    if(tag === 'textarea' || tag === 'select' || tag === 'button') return;
+    if(tag === 'input' && ['date','time','datetime-local','month','week','file','checkbox','radio'].includes(type)) return;
+    if(tag !== 'input') return;
+    e.preventDefault();
+    const save = document.getElementById('modal-save');
+    if(save && !save.disabled && !save.classList.contains('hidden')) save.click();
   });
   document.getElementById('header-bell').addEventListener('click', () => { showSettingPage(true); toast('သတိပေးချက် ဆက်တင်ကို ဖွင့်ထားပါတယ်'); });
   document.getElementById('setting-back').addEventListener('click', () => showSettingPage(false));
