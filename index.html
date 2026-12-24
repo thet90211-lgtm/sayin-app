@@ -205,7 +205,7 @@
 
 <div id="entrance" class="hidden" role="dialog" aria-modal="true" aria-label="စာရင်းမှတ် အကောင့် ဝင်ရန်">
   <div class="entrance-inner">
-    <button id="entrance-close" class="icon-btn entrance-close" type="button" aria-label="ပိတ်ရန်">✕</button>
+    <button id="entrance-close" class="icon-btn entrance-close" type="button" aria-label="ပိတ်ရန်"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <p class="entrance-appname">စာရင်းမှတ်</p>
     <img class="entrance-logo" src="icon.svg" alt="စာရင်းမှတ် logo">
     <h2 id="entrance-title">စာရင်းမှတ် အကောင့်</h2>
@@ -253,7 +253,12 @@
   <div class="lock-card card">
     <img src="icon.svg" alt="">
     <h2>စာရင်းမှတ်မှ ကြိုဆိုပါတယ်</h2>
-    <p class="auth-status">ငွေ၊ အကြွေး၊ လုပ်စရာ၊ မှတ်စုများကို မြန်မာလို လွယ်လွယ်ကူကူ မှတ်နိုင်ပါတယ်။ အကောင့်မဖွင့်ဘဲ ဒီဖုန်းထဲမှာပဲ စသုံးနိုင်ပါတယ်။</p>
+    <p class="auth-status">ငွေ၊ အကြွေး၊ လုပ်စရာ၊ မှတ်စုများကို မြန်မာလို လွယ်လွယ်ကူကူ မှတ်နိုင်ပါတယ်။</p>
+    <div class="onboard-steps" aria-label="စတင်သုံးရန် အဆင့်များ">
+      <div class="onboard-step"><span class="onboard-ic ic-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16.5 15h.01"/></svg></span><span><b>၁။ စာရင်းထည့်ပါ</b><small>ဝင်ငွေ၊ သုံးငွေ၊ အကြွေးများကို ထည့်ပါ</small></span></div>
+      <div class="onboard-step"><span class="onboard-ic ic-pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><span><b>၂။ လက်ကျန်ကြည့်ပါ</b><small>စုစုပေါင်းလက်ကျန်ကို အမြဲကြည့်နိုင်ပါတယ်</small></span></div>
+      <div class="onboard-step"><span class="onboard-ic ic-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><span><b>၃။ လုံခြုံစွာသိမ်းပါ</b><small>အကောင့်မဖွင့်ဘဲ ဒီဖုန်းထဲမှာပဲ စသုံးနိုင်ပါတယ်</small></span></div>
+    </div>
     <label class="check-line"><input id="onboard-accept" type="checkbox" class="check"> ကိုယ်ရေးအချက်အလက် မူဝါဒနှင့် အသုံးပြုမှု စည်းမျဉ်းများကို လက်ခံပါတယ်</label>
     <div class="btn-row">
       <button class="btn secondary info-btn" type="button" data-info="privacy">မူဝါဒ ဖတ်မယ်</button>
@@ -265,7 +270,7 @@
   </div>
 </div>
 
-<button id="fab" type="button" aria-label="အသစ်ထည့်ရန်">+</button>
+<button id="fab" type="button" aria-label="အသစ်ထည့်ရန်"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 
 <nav class="tabs" aria-label="အဓိက">
   <button type="button" data-tab="home" class="active" aria-label="ပင်မ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5M9.5 21v-6h5v6"/></svg><span>ပင်မ</span></button>
